@@ -200,46 +200,80 @@ AmbientesVirtuais/
 │   │   ├── app.ico                           # Ícone oficial de alta resolução
 │   │   └── app.svg                           # Versão vetorial
 │   │
+│   ├── Controls/                             # Controles customizados WPF / WinForms
+│   │   └── EmbeddedRdpHost.cs                # Host embutido ActiveX RDP (MsTscAx)
+│   │
 │   ├── Models/                               # Modelos de dados e contratos
 │   │   ├── AdUserDetails.cs                  # Ficha completa de usuário no Active Directory
 │   │   ├── BancadaModels.cs                  # Modelos da Bancada e Diagnóstico/Perfis Remotos
 │   │   ├── ChamadoItem.cs                    # Modelos de Chamados, KPIs e Comentários (PostgreSQL)
 │   │   ├── CleanupOptions.cs                 # Opções e perfis de saneamento de processos
+│   │   ├── CronScheduleItem.cs               # Agendamentos e histórico de execuções Cron da Bancada
+│   │   ├── DocEntryItem.cs                   # Metadados de documentos Markdown e FAQs do SharePoint
+│   │   ├── EnvironmentModeItem.cs            # Definição de modos de trabalho e recursos associados
 │   │   ├── ImpressoraItem.cs                 # Modelos de Impressoras PaperCut (PostgreSQL)
 │   │   ├── MachineDetails.cs                 # Ficha completa da máquina (AD, SCCM, IP, Status)
+│   │   ├── NetworkPathModels.cs              # Caminhos de rede, atalhos UNC e favoritos
 │   │   ├── OxeRamalItem.cs                   # Modelos de Ramais da Central Telefônica OXE (PostgreSQL)
 │   │   ├── PerformanceAuditModels.cs         # Relatórios e opções de auditoria de sistema
+│   │   ├── PrinterMigrationModels.cs         # Contratos de migração de impressoras e portas TCP/IP
+│   │   ├── RdpServerModels.cs                # Catálogo de servidores RDP e proxy Segura
 │   │   ├── RegistryTweakItem.cs              # Definição e status de tweaks do Registro
 │   │   ├── SoftwarePackageItem.cs            # Catálogo de provisionamento de softwares/USMT
+│   │   ├── SubnetNeighborsModels.cs          # Vizinhos de sub-rede (ARP, ICMP, DNS e Zabbix)
 │   │   └── UsmtBackupModels.cs               # Opções e resultados de Backup/Restore USMT
 │   │
 │   ├── Services/                             # Camada de serviços autônomos em C#
 │   │   ├── AdSccmService.cs                  # Conexão híbrida AD LDAP + SCCM WMI/CMSite + Ping
 │   │   ├── AppLoggerService.cs               # Sistema de logs com rotação e stream em tempo real
+│   │   ├── BancadaApiClient.cs               # Cliente HTTP para API REST da Bancada (local/remota)
 │   │   ├── BancadaChamadosService.cs         # Consultas/edição Npgsql no PostgreSQL da Bancada
+│   │   ├── BancadaCronService.cs             # Gestão de tarefas agendadas Cron via API da Bancada
 │   │   ├── BancadaDockerService.cs           # Controle Docker/WSL com stream desbufferizado
 │   │   ├── BancadaImpressorasService.cs      # Consultas Npgsql de impressoras PaperCut
 │   │   ├── BancadaOxeService.cs              # Consultas Npgsql de ramais da Central OXE
 │   │   ├── BrowserLauncherService.cs         # Orquestração segura de Firefox e WhatsApp PWA
 │   │   ├── CleanupService.cs                 # Saneamento de memória, COM Office e Explorer Nuclear
 │   │   ├── ClipboardHelper.cs                # Utilitário com retry para a Área de Transferência
+│   │   ├── ComHelper.cs                      # Interoperabilidade COM segura (Office / Marshal)
 │   │   ├── ConfigService.cs                  # Parser .env, merge seguro de chaves e ACL 600
 │   │   ├── CredentialService.cs              # Gerador e validador nativo de cofre DPAPI
-│   │   ├── DeviceAnalyzerService.cs          # Inventário completo e exportação HTML/PDF/Excel
+│   │   ├── DeviceAnalyzerService.cs          # Inventário completo de hardware e sistema
+│   │   ├── DeviceReportExportService.cs      # Exportação de relatórios de inventário (HTML/CSV)
+│   │   ├── DocumentationService.cs           # Descoberta segura, busca e leitura de guias Markdown
 │   │   ├── EnvironmentLauncherService.cs     # Inicializador de modos de trabalho
 │   │   ├── FolderLauncherService.cs          # Disparador agrupado de diretórios do Windows
+│   │   ├── HardwareMappings.cs               # Dicionários de modelos, monitores, discos e JEDEC
 │   │   ├── InputValidator.cs                 # Whitelists estritas e proteção fail-closed
+│   │   ├── MarkdownFlowDocumentBuilder.cs    # Renderizador nativo Markdown para WPF FlowDocument
+│   │   ├── NetworkPathService.cs             # Validação e abertura segura de caminhos de rede/UNC
+│   │   ├── PrinterMigrationService.cs        # Automação de migração de impressoras e PaperCut
+│   │   ├── RdpCatalogService.cs              # Persistência e gestão do catálogo de servidores RDP
 │   │   ├── RegistryOptimizerService.cs       # Tweaks de registro com backup .reg e rollback
 │   │   ├── RemoteMaintenanceService.cs       # Limpeza remota de disco e caches Windows
 │   │   ├── RemoteManagementHelper.cs         # WMI, DCOM, StdRegProv, Win32_Process e SMB
 │   │   ├── RemoteToolsService.cs             # Orquestrador do CmRcViewer e RDP Oficial (mstsc)
 │   │   ├── RemoteUserProfileService.cs       # Auditoria e gerenciamento de perfis remotos
+│   │   ├── SajmpLauncherService.cs           # Inicialização automatizada do SAJ/MP
+│   │   ├── SharePointFaqSyncService.cs       # Sincronização de FAQs SharePoint (anti-XXE)
 │   │   ├── SoftwareProvisioningService.cs    # Provisionamento RSAT, SCCM, Winget, MSI e USMT
+│   │   ├── StartupService.cs                 # Registro HKCU Run e atalho no Menu Iniciar
+│   │   ├── SubnetNeighborsService.cs         # Mapeamento de vizinhos de sub-rede e coleta ARP
+│   │   ├── SystemPerformanceService.cs       # Telemetria de CPU/RAM e detecção de privilégios
+│   │   ├── TaskbarJumpListService.cs         # JumpList da barra de tarefas e IPC via Named Pipe
 │   │   ├── TrayIconService.cs                # Bandeja do sistema, menu produtivo e toasts Win32
-│   │   └── UsmtBackupService.cs              # Backup/Restore USMT local/remoto e setup ADK
+│   │   ├── UsmtBackupService.cs              # Backup/Restore USMT local/remoto e setup ADK
+│   │   ├── WindowPlacementService.cs         # Persistência de posição e estado das janelas
+│   │   └── ZabbixEnrichmentService.cs        # Enriquecimento de hosts com dados de monitoramento Zabbix
 │   │
-│   ├── Views/                                # Janelas de diálogo e modais auxiliares
-│   │   └── CredentialDialog.xaml / .xaml.cs  # Formulário Fluent para criação segura de credenciais
+│   ├── Views/                                # Janelas de diálogo, painéis e módulos visuais
+│   │   ├── CredentialDialog.xaml             # Formulário Fluent para criação segura de credenciais
+│   │   ├── DocumentationView.xaml            # Central de Documentação Markdown e exportação HTML
+│   │   ├── NetworkPathView.xaml              # Gestão de caminhos de rede e favoritos UNC
+│   │   ├── PrinterMigrationView.xaml         # Painel de migração de impressoras e Print Server
+│   │   ├── RdpServersView.xaml               # Catálogo de servidores RDP e conexões embutidas
+│   │   ├── SubnetNeighborsView.xaml          # Mapeamento visual de vizinhos de sub-rede
+│   │   └── ZabbixMonitorView.xaml            # Painel integrado de monitoramento Zabbix
 │   │
 │   └── logs/                                 # Logs operacionais da aplicação
 │       └── app.log                           # Histórico de execuções com timestamp
@@ -247,9 +281,10 @@ AmbientesVirtuais/
 ├── tests/                                    # Suíte Unificada de Testes Automatizados (xUnit)
 │   ├── AmbientesHub.Tests.csproj             # Projeto de testes .NET 8 referenciando AmbientesHub
 │   ├── run_all.ps1                           # Script runner interativo com banner ANSI e medição
-│   ├── Unit/                                 # Testes unitários (Models, Config, Logger, DPAPI)
-│   ├── Services/                             # Testes de serviços (RemoteTools, Clipboard)
-│   └── Integration/                          # Testes de integração (Escudo de PIDs, Auditoria SecOps)
+│   ├── Helpers/                              # Utilitários de suporte aos testes (RepoLocator)
+│   ├── Unit/                                 # Testes unitários (Models, Config, Logger, DPAPI, Mappings)
+│   ├── Services/                             # Testes de serviços (AD/SCCM, Bancada, Docs, RDP, Rede, USMT)
+│   └── Integration/                          # Testes de integração (Escudo PID, SecOps, Docs as Code)
 │
 ├── Credenciais/                              # Diretório dos cofres DPAPI protegidos (ignorado no git)
 │   ├── cred_admin.xml                        # Credencial do administrador local
@@ -320,11 +355,15 @@ dotnet publish C:\AmbientesVirtuais\AmbientesHub\AmbientesHub.csproj -c Release 
 
 _Binário pronto em: `C:\AmbientesVirtuais\AmbientesHub\bin\Portatil\AmbientesHub.exe`._
 
+### 4. Flags de Linha de Comando (CLI)
+
+- `--jump-action=<acao>`: Encaminha uma ação rápida da JumpList da barra de tarefas (via Named Pipe IPC) para a instância já em execução do `AmbientesHub` e encerra o processo auxiliar imediatamente.
+
 ---
 
 ## 🧪 6. Suíte de Testes Automatizados (xUnit + Runner ANSI)
 
-O repositório conta com política de integridade contínua: **qualquer modificação no código-fonte exige 100% de sucesso na suíte de testes (0 falhas, 0 erros)**.
+O repositório conta com política de integridade contínua: **qualquer modificação no código-fonte exige 100% de sucesso na suíte de testes (0 falhas, 0 erros)**, incluindo auditoria SecOps (`SecurityAuditTests`) e governança de documentação (`DocsAsCodeTests`).
 
 ### Executar via Runner Interativo (Recomendado)
 
@@ -348,8 +387,16 @@ Para guias aprofundados, diagramas conceituais e detalhamento de cada rotina té
 
 - **[Índice Central de Documentação (Docs/README.md)](Docs/README.md)**
 - **[Arquitetura de Segurança & Hardening (SecOps)](Docs/arquitetura/seguranca_hardening.md)**
-- **[Manual da Suíte de Testes Automatizados](Docs/guias/suite_testes_automatizados.md)**
-- **[Guia Operacional do Ambientes Hub Desktop](Docs/guias/guia_ambientes_hub_desktop.md)**
+- **[Arquitetura do Hub Desktop (WinUI 3 / WPF-UI)](Docs/arquitetura/hub_winui3_arquitetura.md)**
 - **[Análise Arquitetural: C# Nativo vs PowerShell](Docs/arquitetura/analise_arquitetural_powershell_vs_csharp.md)**
 - **[Ciclo de Vida de Processos & Segurança COM do Office](Docs/arquitetura/ciclo_de_vida_e_seguranca_processos.md)**
+- **[Guia Operacional do Ambientes Hub Desktop](Docs/guias/guia_ambientes_hub_desktop.md)**
+- **[Manual da Suíte de Testes Automatizados](Docs/guias/suite_testes_automatizados.md)**
+- **[Guia de Execução e Uso](Docs/guias/guia_execucao_e_uso.md)**
+- **[Catálogo de Funções e Serviços C#](Docs/guias/catalogo_funcoes_biblioteca.md)**
+- **[Preparação do Ambiente .NET 8](Docs/guias/preparacao_ambiente_dotnet.md)**
+- **[Guia de Migração de Impressoras (Print Server & PaperCut)](Docs/guias/guia_migracao_impressoras_print_server.md)**
+- **[Guia de Sincronização de FAQs SharePoint](Docs/guias/guia_sincronizacao_faqs_sharepoint.md)**
+- **[Guia de Migração WSL Remoto](Docs/guias/migracao_wsl_remoto.md)**
+- **[Checklist de Homologação: Acesso Remoto e Ambientes](Docs/issues/pendencias_testes_acesso_remoto_e_ambientes.md)**
 - **[Diretrizes de Engenharia para Agentes (AGENTS.md)](AGENTS.md)**

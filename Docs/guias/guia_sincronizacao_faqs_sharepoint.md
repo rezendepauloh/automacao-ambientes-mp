@@ -1,5 +1,7 @@
 # ☁️ Guia de Sincronização dos FAQs do SharePoint (Fonte Única)
 
+<!-- doc-ref: AmbientesHub/Services/SharePointFaqSyncService.cs::SharePointFaqSyncService -->
+
 > **Procedimento operacional para manter os tutoriais `.md` em `Tutoriais-FAQs\Manuais Markdown\` sempre atualizados a partir das páginas `SitePages` do SharePoint, sem duplicidade manual.**
 
 ---

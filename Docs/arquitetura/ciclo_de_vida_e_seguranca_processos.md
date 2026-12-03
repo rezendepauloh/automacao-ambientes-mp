@@ -1,5 +1,8 @@
 # 🏛️ Ciclo de Vida e Segurança de Processos
 
+<!-- doc-ref: AmbientesHub/Services/CleanupService.cs::CleanupService -->
+<!-- doc-ref: AmbientesHub/Services/ComHelper.cs::ComHelper -->
+
 Detalhamento dos mecanismos de proteção de janelas, interop COM e tratamento de erros do sistema de automação.
 
 ---

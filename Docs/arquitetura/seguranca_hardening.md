@@ -1,5 +1,8 @@
 # 🔒 Arquitetura de Segurança & Hardening (SecOps)
 
+<!-- doc-ref: AmbientesHub/Services/InputValidator.cs::InputValidator -->
+<!-- doc-ref: AmbientesHub/Services/ConfigService.cs::HardenFilePermissions -->
+
 > Documento canônico de engenharia de segurança do **AmbientesHub**.
 
 ---

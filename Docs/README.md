@@ -17,13 +17,15 @@ Docs/
 │   ├── hub_winui3_arquitetura.md                     # Arquitetura do Hub Desktop WinUI 3 + C# (Remoto, Ambientes e AD)
 │   └── seguranca_hardening.md                        # Arquitetura SecOps: whitelists, fail-closed, DPAPI e ACLs
 │
-└── 📖 guias/                                         # Manuais práticos de operação e engenharia C#
-    ├── guia_ambientes_hub_desktop.md                 # Manual completo do aplicativo desktop AmbientesHub
-    ├── suite_testes_automatizados.md                 # Manual da suíte de testes automatizados xUnit e runner
-    ├── guia_execucao_e_uso.md                        # Guia de execução e compilação dos serviços C#
-    ├── catalogo_funcoes_biblioteca.md                # Catálogo técnico dos serviços C# (AmbientesHub.Services)
-    ├── preparacao_ambiente_dotnet.md                 # Instalação do .NET 8 SDK e configuração de build
-    └── guia_migracao_impressoras_print_server.md     # Passo a passo: Print Server + PaperCut Port
+├── 📖 guias/                                         # Manuais práticos de operação e engenharia C#
+│   ├── guia_ambientes_hub_desktop.md                 # Manual completo do aplicativo desktop AmbientesHub
+│   ├── suite_testes_automatizados.md                 # Manual da suíte de testes automatizados xUnit e runner
+│   ├── guia_execucao_e_uso.md                        # Guia de execução e compilação dos serviços C#
+│   ├── catalogo_funcoes_biblioteca.md                # Catálogo técnico dos serviços C# (AmbientesHub.Services)
+│   ├── preparacao_ambiente_dotnet.md                 # Instalação do .NET 8 SDK e configuração de build
+│   ├── guia_migracao_impressoras_print_server.md     # Passo a passo: Print Server + PaperCut Port
+│   ├── guia_sincronizacao_faqs_sharepoint.md         # Sincronização de FAQs do SharePoint e exportação HTML
+│   └── migracao_wsl_remoto.md                        # Migração da Bancada WSL (Streamlit + API) para host remoto
 │
 └── 🚨 issues/                                        # Pendências e homologações
     └── pendencias_testes_acesso_remoto_e_ambientes.md# Checklist de validação humana para Acesso Remoto e Modos

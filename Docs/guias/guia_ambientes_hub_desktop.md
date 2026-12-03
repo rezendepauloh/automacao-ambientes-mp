@@ -1,5 +1,9 @@
 # 📖 Guia de Operação do Ambientes Hub (WPF-UI / C#)
 
+<!-- doc-ref: AmbientesHub/Services/TaskbarJumpListService.cs::ExtractJumpAction -->
+<!-- doc-ref: AmbientesHub/Services/DocumentationService.cs::DocumentationService -->
+<!-- doc-ref: AmbientesHub/Services/RdpCatalogService.cs::RdpCatalogService -->
+
 O **Ambientes Hub** é a interface desktop nativa Windows (Fluent Design / Mica) desenvolvida em **C# (.NET 8 com WPF-UI)** com o objetivo de centralizar a alternância de ambientes corporativos de trabalho, fornecer launcher com proteção contra injeção para conexões remotas (RDP e SCCM) e executar rotinas profundas de saneamento de memória, desprovisionamento no AD/SCCM e cofre de senhas DPAPI.
 
 ---

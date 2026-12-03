@@ -1,5 +1,7 @@
 # 🖨️ Guia Prático — Migração e Cadastro de Impressoras (Print Server + PaperCut)
 
+<!-- doc-ref: AmbientesHub/Services/PrinterMigrationService.cs::PrinterMigrationService -->
+
 > **Passo a passo simples para verificar, atualizar IP ou cadastrar uma nova fila de impressora no Windows Print Server usando a aba `Print Server & Portas` do AmbientesHub.**
 
 ---

@@ -11,6 +11,7 @@
     <AssemblyTitle>Ambientes Hub</AssemblyTitle>
     <Product>Ambientes Hub — Central de Produtividade &amp; Performance</Product>
     <Description>Ambientes Hub — Central de Produtividade &amp; Performance</Description>
+    <Version>$([System.IO.File]::ReadAllText($([System.IO.Path]::Combine('$(MSBuildThisFileDirectory)', '..', 'VERSION'))).Trim())</Version>
   </PropertyGroup>
 
   <ItemGroup>

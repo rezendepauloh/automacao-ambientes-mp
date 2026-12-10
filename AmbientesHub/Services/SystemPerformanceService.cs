@@ -546,11 +546,18 @@ public class SystemPerformanceService
             WriteWslConfigNative(options.WslMemoryLimit, Log);
         }
 
-        // [9/9] Limpeza de Cache do Docker (Build Cache e Objetos Órfãos / sem apagar containers/volumes ativos)
+        // [9/10] Limpeza de Cache do Docker (Build Cache e Objetos Órfãos / sem apagar containers/volumes ativos)
         if (options.CleanDockerBuilderCache)
         {
-            Log("[9/9] Executando limpeza segura de caches do Docker (WSL)...");
+            Log("[9/10] Executando limpeza segura de caches do Docker (WSL)...");
             CleanDockerCacheNative(Log);
+        }
+
+        // [10/10] Limpeza segura de caches do AppData (Yarn, npm, pip, NuGet, Temp e caches de navegadores)
+        if (options.CleanAppDataCaches)
+        {
+            Log("[10/10] Limpando caches seguros do AppData (Yarn, npm, pip, NuGet, Temp e navegadores)...");
+            CleanAppDataCachesNative(Log);
         }
 
         Log("==========================================================");
@@ -868,6 +875,117 @@ foreach ($pattern in $patterns) {{
         {
             log($"  -> [AVISO] Falha ao executar limpeza do Docker: {ex.Message}");
         }
+    }
+
+    public static IReadOnlyList<(string Label, string Path)> GetSafeAppDataCacheDirectories(string localAppData, string userProfile)
+    {
+        var targets = new List<(string Label, string Path)>
+        {
+            ("Yarn Cache", Path.Combine(localAppData, "Yarn", "Cache")),
+            ("npm-cache", Path.Combine(localAppData, "npm-cache")),
+            ("pip Cache", Path.Combine(localAppData, "pip", "cache")),
+            ("NuGet v3-cache", Path.Combine(localAppData, "NuGet", "v3-cache")),
+            ("Temp do Usuário", Path.Combine(localAppData, "Temp")),
+            ("User .cache", Path.Combine(userProfile, ".cache")),
+            ("Chrome Cache", Path.Combine(localAppData, "Google", "Chrome", "User Data", "Default", "Cache", "Cache_Data")),
+            ("Chrome Code Cache", Path.Combine(localAppData, "Google", "Chrome", "User Data", "Default", "Code Cache")),
+            ("Edge Cache", Path.Combine(localAppData, "Microsoft", "Edge", "User Data", "Default", "Cache", "Cache_Data")),
+            ("Edge Code Cache", Path.Combine(localAppData, "Microsoft", "Edge", "User Data", "Default", "Code Cache"))
+        };
+
+        string ffProfiles = Path.Combine(localAppData, "Mozilla", "Firefox", "Profiles");
+        if (Directory.Exists(ffProfiles))
+        {
+            try
+            {
+                foreach (string profileDir in Directory.GetDirectories(ffProfiles))
+                {
+                    string cache2 = Path.Combine(profileDir, "cache2");
+                    if (Directory.Exists(cache2))
+                    {
+                        targets.Add(($"Firefox cache2 ({Path.GetFileName(profileDir)})", cache2));
+                    }
+                }
+            }
+            catch { }
+        }
+
+        return targets;
+    }
+
+    public static (int DeletedFiles, long FreedBytes) CleanDirectoryContents(string directoryPath)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath) || !Directory.Exists(directoryPath))
+            return (0, 0);
+
+        int deletedFiles = 0;
+        long freedBytes = 0;
+
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(directoryPath, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var fi = new FileInfo(file);
+                    long len = fi.Exists ? fi.Length : 0;
+                    if (fi.IsReadOnly) fi.IsReadOnly = false;
+                    fi.Delete();
+                    deletedFiles++;
+                    freedBytes += len;
+                }
+                catch { /* Arquivo em uso ou sem permissão: ignora com segurança */ }
+            }
+
+            foreach (string dir in Directory.EnumerateDirectories(directoryPath, "*", SearchOption.AllDirectories)
+                         .OrderByDescending(d => d.Length))
+            {
+                try
+                {
+                    if (!Directory.EnumerateFileSystemEntries(dir).Any())
+                        Directory.Delete(dir, false);
+                }
+                catch { }
+            }
+        }
+        catch { }
+
+        return (deletedFiles, freedBytes);
+    }
+
+    private void CleanAppDataCachesNative(Action<string> log)
+    {
+        var sw = Stopwatch.StartNew();
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        var targets = GetSafeAppDataCacheDirectories(localAppData, userProfile);
+        int totalFiles = 0;
+        long totalBytes = 0;
+
+        foreach (var (label, path) in targets)
+        {
+            if (!Directory.Exists(path)) continue;
+
+            var (files, bytes) = CleanDirectoryContents(path);
+            totalFiles += files;
+            totalBytes += bytes;
+
+            if (files > 0)
+            {
+                double mb = bytes / (1024.0 * 1024.0);
+                log($"  -> [OK] {label}: {files} arquivo(s) removido(s), {mb:F1} MB liberados.");
+            }
+        }
+
+        double totalGb = totalBytes / (1024.0 * 1024.0 * 1024.0);
+        double totalMb = totalBytes / (1024.0 * 1024.0);
+        string summary = totalGb >= 1.0
+            ? $"{totalGb:F2} GB ({totalFiles} arquivos)"
+            : $"{totalMb:F1} MB ({totalFiles} arquivos)";
+
+        log($"  -> [RESUMO] Limpeza de caches AppData concluída: {summary} liberados em {AppLoggerService.FormatElapsed(sw)}.");
+        AppLoggerService.Success($"CleanAppDataCachesNative concluído: {summary} liberados em {AppLoggerService.FormatElapsed(sw)}.", nameof(SystemPerformanceService));
     }
 
     private static (int exitCode, string stdout, string stderr) RunDockerCommand(string dockerArgs, int timeoutMs)

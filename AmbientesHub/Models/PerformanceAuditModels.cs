@@ -49,5 +49,6 @@ public class OptimizationOptions
     public bool ConfigureWslLimit { get; set; } = true;
     public string WslMemoryLimit { get; set; } = "4GB";
     public bool CleanDockerBuilderCache { get; set; } = false;
+    public bool CleanAppDataCaches { get; set; } = false;
 }
 

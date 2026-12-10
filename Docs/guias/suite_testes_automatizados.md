@@ -52,6 +52,7 @@ tests/
 │   ├── BancadaServicesTests.cs             # Contratos compartilhados dos serviços da Bancada
 │   ├── ClipboardHelperTests.cs             # Validações seguras de transferência para o clipboard
 │   ├── DocumentationServiceTests.cs        # Descoberta segura e parsing de Markdown em Docs/
+│   ├── UsefulLinksServiceTests.cs          # Catálogo, filtros e validação fail-closed de Links Úteis
 │   ├── EnvironmentLauncherServiceTests.cs  # Orquestração de modos de trabalho
 │   ├── FolderLauncherServiceTests.cs       # Abertura segura de diretórios e caminhos inexistentes
 │   ├── NetworkPathServiceTests.cs          # Validação e abertura de caminhos UNC/rede

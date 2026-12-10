@@ -1,17 +1,23 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Wpf.Ui.Controls;
 
 namespace AmbientesHub.Views;
 
+public sealed record CredentialVaultOption(string Label, string XmlPath, string SuggestedUsername);
+
 public partial class CredentialDialog : FluentWindow
 {
     public string Username { get; private set; } = string.Empty;
     public string Password { get; private set; } = string.Empty;
+    public string SelectedXmlPath { get; private set; } = string.Empty;
+    public string SelectedVaultLabel { get; private set; } = string.Empty;
 
     public CredentialDialog(string defaultUsername)
     {
         InitializeComponent();
+        Height = 360;
         TxtUser.Text = defaultUsername;
         Loaded += (_, _) =>
         {
@@ -20,6 +26,44 @@ public partial class CredentialDialog : FluentWindow
             else
                 TxtPassword.Focus();
         };
+    }
+
+    public CredentialDialog(IReadOnlyList<CredentialVaultOption> vaultOptions, int defaultIndex = 0)
+    {
+        InitializeComponent();
+        if (vaultOptions.Count > 0)
+        {
+            PanelVaultSelector.Visibility = Visibility.Visible;
+            CmbVaultType.ItemsSource = vaultOptions;
+            CmbVaultType.SelectedIndex = Math.Clamp(defaultIndex, 0, vaultOptions.Count - 1);
+            ApplySelectedVault();
+        }
+
+        Loaded += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(TxtUser.Text))
+                TxtUser.Focus();
+            else
+                TxtPassword.Focus();
+        };
+    }
+
+    private void CmbVaultType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ApplySelectedVault();
+    }
+
+    private void ApplySelectedVault()
+    {
+        if (CmbVaultType.SelectedItem is CredentialVaultOption option)
+        {
+            SelectedXmlPath = option.XmlPath;
+            SelectedVaultLabel = option.Label;
+            TxtTargetPath.Text = $"Destino: {option.XmlPath}";
+            TxtUser.Text = option.SuggestedUsername;
+            TxtPassword.Clear();
+            TxtError.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void BtnSave_Click(object sender, RoutedEventArgs e)
@@ -71,4 +115,3 @@ public partial class CredentialDialog : FluentWindow
         TxtError.Visibility = Visibility.Visible;
     }
 }
-

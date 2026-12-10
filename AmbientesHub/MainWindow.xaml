@@ -101,13 +101,14 @@
                         <ListBoxItem Content="22" />
                         <ListBoxItem Content="23" />
                         <ListBoxItem Content="24" />
+                        <ListBoxItem Content="25" />
                     </ListBox>
 
                     <!-- Menu Lateral Estilo PowerToys com Dropdowns -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="NavMenuContainer" Margin="6,0,6,10">
                             <!-- Fixo: Ambientes Virtuais -->
-                            <ui:Button x:Name="NavBtn0" Tag="0" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,2">
+                            <ui:Button x:Name="NavBtn0" Tag="0" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,2" ToolTip="Ambientes Virtuais">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="🛠️" FontSize="15" Width="26" TextAlignment="Center" />
                                     <TextBlock x:Name="NavLbl0" Text="Ambientes Virtuais" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" />
@@ -115,7 +116,7 @@
                             </ui:Button>
 
                             <!-- Grupo 1: Acesso Remoto & AD -->
-                            <ui:Button Tag="GrpRemotoAd" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,6,0,2">
+                            <ui:Button Tag="GrpRemotoAd" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,6,0,2" ToolTip="Acesso Remoto &amp; AD">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="🖥️" FontSize="15" TextAlignment="Center" />
@@ -124,22 +125,22 @@
                                 </Grid>
                             </ui:Button>
                             <StackPanel x:Name="GrpRemotoAd" Margin="14,0,0,2">
-                                <ui:Button x:Name="NavBtn1" Tag="1" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn1" Tag="1" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Consulta Usuários AD">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="👤" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl1" Text="Consulta Usuários AD" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn2" Tag="2" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn2" Tag="2" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Acesso Remoto">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🖥️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl2" Text="Acesso Remoto" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn22" Tag="22" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn22" Tag="22" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Servidores &amp; RDP">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🗄️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl22" Text="Servidores &amp; RDP" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn3" Tag="3" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn3" Tag="3" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Limpeza AD &amp; SCCM">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🗑️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl3" Text="Limpeza AD &amp; SCCM" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
                             </StackPanel>
 
                             <!-- Grupo 2: Máquina Local & Auditoria -->
-                            <ui:Button Tag="GrpLocalAudit" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2">
+                            <ui:Button Tag="GrpLocalAudit" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2" ToolTip="Máquina Local &amp; Auditoria">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="⚡" FontSize="15" TextAlignment="Center" />
@@ -148,22 +149,22 @@
                                 </Grid>
                             </ui:Button>
                             <StackPanel x:Name="GrpLocalAudit" Visibility="Collapsed" Margin="14,0,0,2">
-                                <ui:Button x:Name="NavBtn4" Tag="4" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn4" Tag="4" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Saneamento de Recursos">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🧹" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl4" Text="Saneamento de Recursos" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn5" Tag="5" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn5" Tag="5" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Performance &amp; Auditoria">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="⚡" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl5" Text="Performance &amp; Auditoria" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn6" Tag="6" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn6" Tag="6" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Apps &amp; Provisionamento">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="📦" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl6" Text="Apps &amp; Provisionamento" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn14" Tag="14" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn14" Tag="14" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Otimizações de Registro">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🔧" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl14" Text="Otimizações de Registro" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
                             </StackPanel>
 
                             <!-- Grupo 3: Scripts & Migração (ex-PowerShell) -->
-                            <ui:Button Tag="GrpScripts" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2">
+                            <ui:Button Tag="GrpScripts" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2" ToolTip="Scripts &amp; Migração">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="💾" FontSize="15" TextAlignment="Center" />
@@ -172,34 +173,34 @@
                                 </Grid>
                             </ui:Button>
                             <StackPanel x:Name="GrpScripts" Visibility="Collapsed" Margin="14,0,0,2">
-                                <ui:Button x:Name="NavBtn7" Tag="7" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn7" Tag="7" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Analisador de Máquina">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="📊" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl7" Text="Analisador de Máquina" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn8" Tag="8" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn8" Tag="8" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Manutenção Remota">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🧼" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl8" Text="Manutenção Remota" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn9" Tag="9" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn9" Tag="9" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Perfis de Usuários">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="👥" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl9" Text="Perfis de Usuários" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn10" Tag="10" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn10" Tag="10" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Backup &amp; Restore (USMT)">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="💾" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl10" Text="Backup &amp; Restore (USMT)" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn19" Tag="19" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn19" Tag="19" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Mapa de Rota &amp; Ping">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🌐" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl19" Text="Mapa de Rota &amp; Ping" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn20" Tag="20" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn20" Tag="20" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Monitor Zabbix">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="📡" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl20" Text="Monitor Zabbix" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn21" Tag="21" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn21" Tag="21" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Vizinhos de Rede">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🗺️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl21" Text="Vizinhos de Rede" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn23" Tag="23" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn23" Tag="23" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Print Server &amp; Portas">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🖨️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl23" Text="Print Server &amp; Portas" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
                             </StackPanel>
 
                             <!-- Grupo 4: Bancada Streamlit (Docker & DB) -->
-                            <ui:Button Tag="GrpBancada" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2">
+                            <ui:Button Tag="GrpBancada" Click="NavGroupHeader_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,8" Margin="0,4,0,2" ToolTip="Bancada Streamlit">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="🐳" FontSize="15" TextAlignment="Center" />
@@ -208,33 +209,36 @@
                                 </Grid>
                             </ui:Button>
                             <StackPanel x:Name="GrpBancada" Margin="14,0,0,2">
-                                <ui:Button x:Name="NavBtn11" Tag="11" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn11" Tag="11" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Bancada Docker (8501)">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🐳" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl11" Text="Bancada Docker (8501)" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn12" Tag="12" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn12" Tag="12" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Chamados (OTRS/Cit)">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🎫" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl12" Text="Chamados (OTRS/Cit)" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn13" Tag="13" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn13" Tag="13" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Telefonia OXE">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="☎️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl13" Text="Telefonia OXE" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn17" Tag="17" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn17" Tag="17" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Impressoras PaperCut">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="🖨️" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl17" Text="Impressoras PaperCut" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
-                                <ui:Button x:Name="NavBtn18" Tag="18" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1">
+                                <ui:Button x:Name="NavBtn18" Tag="18" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6" Margin="0,1" ToolTip="Agendadores &amp; Cron">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="⏰" FontSize="13" Width="22" TextAlignment="Center" /><TextBlock x:Name="NavLbl18" Text="Agendadores &amp; Cron" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                                 </ui:Button>
                             </StackPanel>
 
                             <Separator Margin="4,8" />
 
-                            <!-- Fixo Rodapé: Documentação, Logs & Configurações -->
-                            <ui:Button x:Name="NavBtn24" Tag="24" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1">
+                            <!-- Fixo Rodapé: Links Úteis, Documentação, Logs & Configurações -->
+                            <ui:Button x:Name="NavBtn25" Tag="25" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1" ToolTip="Links Úteis">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="🔗" FontSize="15" Width="26" TextAlignment="Center" /><TextBlock x:Name="NavLbl25" Text="Links Úteis" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
+                            </ui:Button>
+                            <ui:Button x:Name="NavBtn24" Tag="24" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1" ToolTip="Documentação">
                                 <StackPanel Orientation="Horizontal"><TextBlock Text="📚" FontSize="15" Width="26" TextAlignment="Center" /><TextBlock x:Name="NavLbl24" Text="Documentação" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                             </ui:Button>
-                            <ui:Button x:Name="NavBtn15" Tag="15" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1">
+                            <ui:Button x:Name="NavBtn15" Tag="15" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1" ToolTip="Logs da Aplicação">
                                 <StackPanel Orientation="Horizontal"><TextBlock Text="📜" FontSize="15" Width="26" TextAlignment="Center" /><TextBlock x:Name="NavLbl15" Text="Logs da Aplicação" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                             </ui:Button>
-                            <ui:Button x:Name="NavBtn16" Tag="16" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1">
+                            <ui:Button x:Name="NavBtn16" Tag="16" Click="NavMenuItem_Click" Appearance="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,8" Margin="0,1" ToolTip="Configurações &amp; Credenciais">
                                 <StackPanel Orientation="Horizontal"><TextBlock Text="⚙️" FontSize="15" Width="26" TextAlignment="Center" /><TextBlock x:Name="NavLbl16" Text="Configurações &amp; Credenciais" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" /></StackPanel>
                             </ui:Button>
                         </StackPanel>
@@ -656,6 +660,7 @@
                                     <CheckBox x:Name="ChkOptBingSearch" Content="Desativar Busca Web (Bing) no Menu Iniciar" IsChecked="True" Margin="0,0,20,10" />
                                     <CheckBox x:Name="ChkOptUiSpeed" Content="Acelerar Menus da Interface (MenuShowDelay 50ms)" IsChecked="True" Margin="0,0,20,10" />
                                     <CheckBox x:Name="ChkOptDockerCache" Content="Limpar Cache do Docker (Builder &amp; Órfãos)" IsChecked="True" Margin="0,0,20,10" ToolTip="Executa 'docker builder prune' e 'system prune' liberando cache sem apagar suas imagens ativas ou volumes." />
+                                    <CheckBox x:Name="ChkOptAppDataCaches" Content="Limpar Caches do AppData (Yarn, npm, pip, NuGet, Temp e Navegadores)" IsChecked="True" Margin="0,0,20,10" ToolTip="Remove caches regeneráveis em AppData\Local (Yarn\Cache, npm-cache, pip, NuGet, Temp, .cache e caches de Chrome/Edge/Firefox) sem apagar senhas, favoritos ou programas instalados." />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,10">
                                         <CheckBox x:Name="ChkOptWslConfig" Content="Limitar RAM do WSL 2 (.wslconfig):" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <ComboBox x:Name="CmbWslMemory" SelectedIndex="2" Width="90" Height="32">
@@ -1280,9 +1285,10 @@
                                     <TextBlock Text="Geração e teste das credenciais seguras usadas nos scripts e rotinas administrativas." FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" TextWrapping="Wrap" />
 
                                     <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <ui:Button x:Name="BtnCheckAdminXml" Appearance="Secondary" Content="Verificar Credencial Local (XML)" Icon="{ui:SymbolIcon Symbol=ShieldKeyhole24}" Click="BtnCheckAdminXml_Click" Margin="0,0,10,8" Padding="14,10" />
+                                        <ui:Button x:Name="BtnCheckCommonXml" Appearance="Secondary" Content="Verificar Credencial Comum (XML)" Icon="{ui:SymbolIcon Symbol=ShieldKeyhole24}" Click="BtnCheckCommonXml_Click" Margin="0,0,10,8" Padding="14,10" />
+                                        <ui:Button x:Name="BtnCheckAdminXml" Appearance="Secondary" Content="Verificar Credencial Admin (XML)" Icon="{ui:SymbolIcon Symbol=ShieldKeyhole24}" Click="BtnCheckAdminXml_Click" Margin="0,0,10,8" Padding="14,10" />
                                         <ui:Button x:Name="BtnCheckAdminAdXml" Appearance="Secondary" Content="Verificar Credencial AD (XML)" Icon="{ui:SymbolIcon Symbol=ShieldKeyhole24}" Click="BtnCheckAdminAdXml_Click" Margin="0,0,10,8" Padding="14,10" />
-                                        <ui:Button x:Name="BtnCriarAdminAdXml" Appearance="Primary" Content="Criar/Atualizar Cofre AD (XML)" Icon="{ui:SymbolIcon Symbol=Key24}" Click="BtnCriarAdminAdXml_Click" Margin="0,0,0,8" Padding="14,10" />
+                                        <ui:Button x:Name="BtnCriarAdminAdXml" Appearance="Primary" Content="Criar/Atualizar Cofre (XML)" Icon="{ui:SymbolIcon Symbol=Key24}" Click="BtnCriarAdminAdXml_Click" Margin="0,0,0,8" Padding="14,10" />
                                     </WrapPanel>
 
                                     <!-- Console de Log para operações com o cofre -->
@@ -1358,24 +1364,43 @@
 
                                     <Separator Margin="0,5,0,15" />
 
-                                    <TextBlock Text="Informações desta Máquina" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,0,10" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Informações desta Máquina" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                        <ui:Button Grid.Column="1" Appearance="Secondary" Content="Copiar Tudo" Icon="{ui:SymbolIcon Symbol=Copy24}" Padding="10,5" FontSize="12" Click="BtnCopyAllMachineInfo_Click" ToolTip="Copiar Hostname, IPv4, Usuário e SO" />
+                                    </Grid>
                                     <Border Background="#0f172a" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,16">
                                         <UniformGrid Columns="4">
                                             <StackPanel Margin="0,0,10,0">
-                                                <TextBlock Text="Hostname" FontSize="11" Foreground="#94a3b8" />
-                                                <TextBlock x:Name="TxtCfgMachineHostname" Text="-" FontSize="13" FontWeight="SemiBold" Foreground="#38bdf8" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Hostname" FontSize="11" Foreground="#94a3b8" VerticalAlignment="Center" />
+                                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Symbol=Copy20}" Width="22" Height="22" Padding="0" Margin="4,0,0,0" Tag="Hostname" Click="BtnCopyMachineInfoField_Click" ToolTip="Copiar Hostname" />
+                                                </StackPanel>
+                                                <TextBox x:Name="TxtCfgMachineHostname" Text="-" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0" FontSize="13" FontWeight="SemiBold" Foreground="#38bdf8" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <StackPanel Margin="0,0,10,0">
-                                                <TextBlock Text="IPv4 Local" FontSize="11" Foreground="#94a3b8" />
-                                                <TextBlock x:Name="TxtCfgMachineIp" Text="-" FontSize="13" FontWeight="SemiBold" Foreground="#34d399" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="IPv4 Local" FontSize="11" Foreground="#94a3b8" VerticalAlignment="Center" />
+                                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Symbol=Copy20}" Width="22" Height="22" Padding="0" Margin="4,0,0,0" Tag="IP" Click="BtnCopyMachineInfoField_Click" ToolTip="Copiar IPv4 Local" />
+                                                </StackPanel>
+                                                <TextBox x:Name="TxtCfgMachineIp" Text="-" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0" FontSize="13" FontWeight="SemiBold" Foreground="#34d399" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <StackPanel Margin="0,0,10,0">
-                                                <TextBlock Text="Usuário Logado" FontSize="11" Foreground="#94a3b8" />
-                                                <TextBlock x:Name="TxtCfgMachineUser" Text="-" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Usuário Logado" FontSize="11" Foreground="#94a3b8" VerticalAlignment="Center" />
+                                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Symbol=Copy20}" Width="22" Height="22" Padding="0" Margin="4,0,0,0" Tag="User" Click="BtnCopyMachineInfoField_Click" ToolTip="Copiar Usuário Logado" />
+                                                </StackPanel>
+                                                <TextBox x:Name="TxtCfgMachineUser" Text="-" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <StackPanel>
-                                                <TextBlock Text="Sistema Operacional" FontSize="11" Foreground="#94a3b8" />
-                                                <TextBlock x:Name="TxtCfgMachineOs" Text="-" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Sistema Operacional" FontSize="11" Foreground="#94a3b8" VerticalAlignment="Center" />
+                                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Symbol=Copy20}" Width="22" Height="22" Padding="0" Margin="4,0,0,0" Tag="OS" Click="BtnCopyMachineInfoField_Click" ToolTip="Copiar Sistema Operacional" />
+                                                </StackPanel>
+                                                <TextBox x:Name="TxtCfgMachineOs" Text="-" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </UniformGrid>
                                     </Border>
@@ -2728,6 +2753,9 @@
 
                     <!-- PAINEL 24: DOCUMENTAÇÃO TÉCNICA & MANUAIS (MARKDOWN NATIVO) -->
                     <views:DocumentationView x:Name="PanelDocumentation" Visibility="Collapsed" />
+
+                    <!-- PAINEL 25: LINKS ÚTEIS (PORTAL SHAREPOINT) -->
+                    <views:UsefulLinksView x:Name="PanelUsefulLinks" Visibility="Collapsed" />
 
                 </Grid>
             </Border>

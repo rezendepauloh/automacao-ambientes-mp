@@ -1,3 +1,4 @@
+using System.IO;
 using AmbientesHub.Models;
 using AmbientesHub.Services;
 using Xunit;
@@ -116,6 +117,45 @@ public class SystemPerformanceServiceTests
         Assert.NotEmpty(report.Disks);
         Assert.True(report.TotalRamGb > 0);
         Assert.Contains(logs, l => l.Contains("Auditoria completa concluída", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void GetSafeAppDataCacheDirectories_IncludesExpectedSafeTargetsOnly()
+    {
+        var targets = SystemPerformanceService.GetSafeAppDataCacheDirectories(
+            @"C:\Users\usuario.teste\AppData\Local",
+            @"C:\Users\usuario.teste");
+
+        Assert.Contains(targets, t => t.Label == "Yarn Cache" && t.Path.EndsWith(@"Yarn\Cache", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(targets, t => t.Label == "npm-cache" && t.Path.EndsWith("npm-cache", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(targets, t => t.Label == "pip Cache" && t.Path.EndsWith(@"pip\cache", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(targets, t => t.Label == "Temp do Usuário" && t.Path.EndsWith("Temp", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(targets, t => t.Path.Contains("Programs", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(targets, t => t.Path.Contains("Roaming", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void CleanDirectoryContents_DeletesFilesAndEmptySubdirsAndCountsBytes()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"AmbientesHub_CacheTest_{Guid.NewGuid():N}");
+        string subDir = Path.Combine(tempRoot, "sub");
+        Directory.CreateDirectory(subDir);
+        try
+        {
+            File.WriteAllBytes(Path.Combine(tempRoot, "a.tmp"), new byte[1024]);
+            File.WriteAllBytes(Path.Combine(subDir, "b.tmp"), new byte[2048]);
+
+            var (deleted, freed) = SystemPerformanceService.CleanDirectoryContents(tempRoot);
+
+            Assert.Equal(2, deleted);
+            Assert.Equal(3072, freed);
+            Assert.False(Directory.Exists(subDir));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, true);
+        }
     }
 }
 

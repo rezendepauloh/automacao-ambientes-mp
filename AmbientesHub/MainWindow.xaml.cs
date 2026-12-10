@@ -123,6 +123,7 @@ public partial class MainWindow : FluentWindow
         {
             CmbAdUserStatusFilter.SelectedIndex = 0;
         }
+        ApplyNavPaneLayout();
         AppLoggerService.Success(
             $"MainWindow inicializada (Admin={SystemPerformanceService.IsUserAdministrator()}, ModosAmbiente={_environmentModes.Count}, TweaksRegistro={_allRegistryTweaks.Count}, Duração={AppLoggerService.FormatElapsed(ctorSw)}).",
             nameof(MainWindow));
@@ -132,65 +133,67 @@ public partial class MainWindow : FluentWindow
     private void BtnToggleNav_Click(object sender, RoutedEventArgs e)
     {
         _isNavExpanded = !_isNavExpanded;
-        if (_isNavExpanded)
+        ApplyNavPaneLayout();
+    }
+
+    private void ApplyNavPaneLayout()
+    {
+        var labelVisibility = _isNavExpanded ? Visibility.Visible : Visibility.Collapsed;
+        ColNavPane.Width = new GridLength(_isNavExpanded ? 240 : 60);
+        TxtNavTitle.Visibility = labelVisibility;
+
+        System.Windows.Controls.TextBlock[] navLabels =
+        [
+            NavLbl0, NavLbl1, NavLbl2, NavLbl3, NavLbl4, NavLbl5, NavLbl6, NavLbl7,
+            NavLbl8, NavLbl9, NavLbl10, NavLbl11, NavLbl12, NavLbl13, NavLbl14, NavLbl15,
+            NavLbl16, NavLbl17, NavLbl18, NavLbl19, NavLbl20, NavLbl21, NavLbl22, NavLbl23,
+            NavLbl24, NavLbl25,
+            GrpLblRemotoAd, GrpChevRemotoAd,
+            GrpLblLocalAudit, GrpChevLocalAudit,
+            GrpLblScripts, GrpChevScripts,
+            GrpLblBancada, GrpChevBancada
+        ];
+
+        foreach (var lbl in navLabels)
         {
-            ColNavPane.Width = new GridLength(240);
-            TxtNavTitle.Visibility = Visibility.Visible;
-            NavLbl0.Visibility = Visibility.Visible;
-            NavLbl1.Visibility = Visibility.Visible;
-            NavLbl2.Visibility = Visibility.Visible;
-            NavLbl3.Visibility = Visibility.Visible;
-            NavLbl4.Visibility = Visibility.Visible;
-            NavLbl5.Visibility = Visibility.Visible;
-            NavLbl6.Visibility = Visibility.Visible;
-            NavLbl7.Visibility = Visibility.Visible;
-            NavLbl8.Visibility = Visibility.Visible;
-            NavLbl9.Visibility = Visibility.Visible;
-            NavLbl10.Visibility = Visibility.Visible;
-            NavLbl11.Visibility = Visibility.Visible;
-            NavLbl12.Visibility = Visibility.Visible;
-            NavLbl13.Visibility = Visibility.Visible;
-            NavLbl14.Visibility = Visibility.Visible;
-            NavLbl15.Visibility = Visibility.Visible;
-            NavLbl16.Visibility = Visibility.Visible;
-            NavLbl17.Visibility = Visibility.Visible;
-            NavLbl18.Visibility = Visibility.Visible;
-            NavLbl19.Visibility = Visibility.Visible;
-            NavLbl20.Visibility = Visibility.Visible;
-            NavLbl21.Visibility = Visibility.Visible;
-            NavLbl22.Visibility = Visibility.Visible;
-            NavLbl23.Visibility = Visibility.Visible;
-            NavLbl24.Visibility = Visibility.Visible;
+            lbl.Visibility = labelVisibility;
         }
-        else
+
+        // No modo recolhido, remove o recuo esquerdo das subcategorias para que os ícones caibam perfeitamente nos 60px
+        var groupMargin = _isNavExpanded ? new Thickness(14, 0, 0, 2) : new Thickness(0, 0, 0, 2);
+        System.Windows.Controls.StackPanel[] navGroups = [GrpRemotoAd, GrpLocalAudit, GrpScripts, GrpBancada];
+        foreach (var grp in navGroups)
         {
-            ColNavPane.Width = new GridLength(60);
-            TxtNavTitle.Visibility = Visibility.Collapsed;
-            NavLbl0.Visibility = Visibility.Collapsed;
-            NavLbl1.Visibility = Visibility.Collapsed;
-            NavLbl2.Visibility = Visibility.Collapsed;
-            NavLbl3.Visibility = Visibility.Collapsed;
-            NavLbl4.Visibility = Visibility.Collapsed;
-            NavLbl5.Visibility = Visibility.Collapsed;
-            NavLbl6.Visibility = Visibility.Collapsed;
-            NavLbl7.Visibility = Visibility.Collapsed;
-            NavLbl8.Visibility = Visibility.Collapsed;
-            NavLbl9.Visibility = Visibility.Collapsed;
-            NavLbl10.Visibility = Visibility.Collapsed;
-            NavLbl11.Visibility = Visibility.Collapsed;
-            NavLbl12.Visibility = Visibility.Collapsed;
-            NavLbl13.Visibility = Visibility.Collapsed;
-            NavLbl14.Visibility = Visibility.Collapsed;
-            NavLbl15.Visibility = Visibility.Collapsed;
-            NavLbl16.Visibility = Visibility.Collapsed;
-            NavLbl17.Visibility = Visibility.Collapsed;
-            NavLbl18.Visibility = Visibility.Collapsed;
-            NavLbl19.Visibility = Visibility.Collapsed;
-            NavLbl20.Visibility = Visibility.Collapsed;
-            NavLbl21.Visibility = Visibility.Collapsed;
-            NavLbl22.Visibility = Visibility.Collapsed;
-            NavLbl23.Visibility = Visibility.Collapsed;
-            NavLbl24.Visibility = Visibility.Collapsed;
+            grp.Margin = groupMargin;
+        }
+
+        // Habilita tooltips nos botões do menu apenas no modo recolhido e centraliza os ícones
+        bool enableTooltips = !_isNavExpanded;
+        foreach (UIElement child in NavMenuContainer.Children)
+        {
+            if (child is Wpf.Ui.Controls.Button topBtn)
+            {
+                System.Windows.Controls.ToolTipService.SetIsEnabled(topBtn, enableTooltips);
+                bool isGroupHeader = topBtn.Tag is string tag && tag.StartsWith("Grp", StringComparison.Ordinal);
+                topBtn.HorizontalContentAlignment = _isNavExpanded
+                    ? (isGroupHeader ? HorizontalAlignment.Stretch : HorizontalAlignment.Left)
+                    : HorizontalAlignment.Center;
+                topBtn.Padding = _isNavExpanded ? new Thickness(8, 8, 8, 8) : new Thickness(0, 8, 0, 8);
+            }
+            else if (child is System.Windows.Controls.StackPanel subGroup)
+            {
+                foreach (UIElement subChild in subGroup.Children)
+                {
+                    if (subChild is Wpf.Ui.Controls.Button subBtn)
+                    {
+                        System.Windows.Controls.ToolTipService.SetIsEnabled(subBtn, enableTooltips);
+                        subBtn.HorizontalContentAlignment = _isNavExpanded
+                            ? HorizontalAlignment.Left
+                            : HorizontalAlignment.Center;
+                        subBtn.Padding = _isNavExpanded ? new Thickness(8, 6, 8, 6) : new Thickness(0, 6, 0, 6);
+                    }
+                }
+            }
         }
     }
 
@@ -503,6 +506,7 @@ public partial class MainWindow : FluentWindow
         PanelRdpServers.Visibility = Visibility.Collapsed;
         PanelPrinterMigration.Visibility = Visibility.Collapsed;
         PanelDocumentation.Visibility = Visibility.Collapsed;
+        PanelUsefulLinks.Visibility = Visibility.Collapsed;
 
         switch (NavListBox.SelectedIndex)
         {
@@ -596,6 +600,10 @@ public partial class MainWindow : FluentWindow
             case 24:
                 PanelDocumentation.Visibility = Visibility.Visible;
                 PanelDocumentation.EnsureLoadedOnce();
+                break;
+            case 25:
+                PanelUsefulLinks.Visibility = Visibility.Visible;
+                PanelUsefulLinks.EnsureInitialized();
                 break;
         }
     }
@@ -1144,11 +1152,42 @@ public partial class MainWindow : FluentWindow
     #endregion
 
     #region Scripts & Cofre de Credenciais
-    private void BtnCheckAdminXml_Click(object sender, RoutedEventArgs e)
+    private void BtnCopyMachineInfoField_Click(object sender, RoutedEventArgs e)
     {
-        string xmlPath = @"C:\AmbientesVirtuais\Credenciais\cred_admin.xml";
+        if (sender is not FrameworkElement fe || fe.Tag is not string field) return;
+
+        (string label, string value) = field switch
+        {
+            "Hostname" => ("Hostname", TxtCfgMachineHostname.Text),
+            "IP" => ("IPv4 Local", TxtCfgMachineIp.Text),
+            "User" => ("Usuário Logado", TxtCfgMachineUser.Text),
+            "OS" => ("Sistema Operacional", TxtCfgMachineOs.Text),
+            _ => (string.Empty, string.Empty)
+        };
+
+        if (!string.IsNullOrWhiteSpace(value) && value != "-")
+        {
+            ClipboardHelper.Copy(value);
+            TxtFooterStatus.Text = $"{label} copiado para a área de transferência.";
+        }
+    }
+
+    private void BtnCopyAllMachineInfo_Click(object sender, RoutedEventArgs e)
+    {
+        string summary =
+            $"Hostname: {TxtCfgMachineHostname.Text}{Environment.NewLine}" +
+            $"IPv4 Local: {TxtCfgMachineIp.Text}{Environment.NewLine}" +
+            $"Usuário Logado: {TxtCfgMachineUser.Text}{Environment.NewLine}" +
+            $"Sistema Operacional: {TxtCfgMachineOs.Text}";
+
+        ClipboardHelper.Copy(summary);
+        TxtFooterStatus.Text = "Informações da máquina copiadas para a área de transferência.";
+    }
+
+    private void VerifyCredentialVault(string label, string xmlPath)
+    {
         RichScriptsLogs.Document.Blocks.Clear();
-        AppendColoredLog(RichScriptsLogs, "=== VERIFICAÇÃO DO COFRE LOCAL ===");
+        AppendColoredLog(RichScriptsLogs, $"=== VERIFICAÇÃO DO COFRE {label.ToUpperInvariant()} ===");
 
         var (success, msg, user) = CredentialService.VerifyCredential(xmlPath);
         if (success)
@@ -1156,51 +1195,57 @@ public partial class MainWindow : FluentWindow
             AppendColoredLog(RichScriptsLogs, $"[OK] Cofre localizado em: {xmlPath}");
             AppendColoredLog(RichScriptsLogs, $"     Usuário no cofre: {user}");
             AppendColoredLog(RichScriptsLogs, $"[SUCESSO] {msg}");
-            AppLoggerService.Success($"Cofre local {xmlPath} verificado com sucesso para {user}", nameof(MainWindow));
+            AppLoggerService.Success($"Cofre {label} {xmlPath} verificado com sucesso para {user}", nameof(MainWindow));
         }
         else
         {
             AppendColoredLog(RichScriptsLogs, $"[ERRO] {msg}");
-            AppLoggerService.Warning($"Verificação do cofre local falhou: {msg}", nameof(MainWindow));
+            AppLoggerService.Warning($"Verificação do cofre {label} falhou: {msg}", nameof(MainWindow));
         }
+    }
+
+    private void BtnCheckCommonXml_Click(object sender, RoutedEventArgs e)
+    {
+        VerifyCredentialVault("Comum", CredentialService.DefaultCommonCredPath);
+    }
+
+    private void BtnCheckAdminXml_Click(object sender, RoutedEventArgs e)
+    {
+        VerifyCredentialVault("Admin", CredentialService.DefaultAdminCredPath);
     }
 
     private void BtnCheckAdminAdXml_Click(object sender, RoutedEventArgs e)
     {
-        string xmlPath = @"C:\AmbientesVirtuais\Credenciais\cred_admin_ad.xml";
-        RichScriptsLogs.Document.Blocks.Clear();
-        AppendColoredLog(RichScriptsLogs, "=== VERIFICAÇÃO DO COFRE AD ===");
-
-        var (success, msg, user) = CredentialService.VerifyCredential(xmlPath);
-        if (success)
-        {
-            AppendColoredLog(RichScriptsLogs, $"[OK] Cofre localizado em: {xmlPath}");
-            AppendColoredLog(RichScriptsLogs, $"     Usuário no cofre: {user}");
-            AppendColoredLog(RichScriptsLogs, $"[SUCESSO] {msg}");
-            AppLoggerService.Success($"Cofre AD {xmlPath} verificado com sucesso para {user}", nameof(MainWindow));
-        }
-        else
-        {
-            AppendColoredLog(RichScriptsLogs, $"[ERRO] {msg}");
-            AppLoggerService.Warning($"Verificação do cofre AD falhou: {msg}", nameof(MainWindow));
-        }
+        VerifyCredentialVault("AD", CredentialService.DefaultAdminAdCredPath);
     }
 
     private void BtnCriarAdminAdXml_Click(object sender, RoutedEventArgs e)
     {
-        string targetUser = ConfigService.AdminAdUser;
-        string destPath = @"C:\AmbientesVirtuais\Credenciais\cred_admin_ad.xml";
+        string commonUser = string.IsNullOrWhiteSpace(Environment.UserDomainName)
+            ? Environment.UserName
+            : $@"{Environment.UserDomainName}\{Environment.UserName}";
 
-        var dialog = new CredentialDialog(targetUser)
+        IReadOnlyList<CredentialVaultOption> options =
+        [
+            new("Credencial Comum (cred_comum.xml)", CredentialService.DefaultCommonCredPath, commonUser),
+            new("Credencial Admin (cred_admin.xml)", CredentialService.DefaultAdminCredPath, ConfigService.AdminUser),
+            new("Credencial AD (cred_admin_ad.xml)", CredentialService.DefaultAdminAdCredPath, ConfigService.AdminAdUser)
+        ];
+
+        var dialog = new CredentialDialog(options, defaultIndex: 0)
         {
             Owner = this
         };
 
         if (dialog.ShowDialog() == true)
         {
+            string destPath = string.IsNullOrWhiteSpace(dialog.SelectedXmlPath)
+                ? CredentialService.DefaultAdminAdCredPath
+                : dialog.SelectedXmlPath;
+
             RichScriptsLogs.Document.Blocks.Clear();
-            AppendColoredLog(RichScriptsLogs, $"=== GERANDO COFRE SEGURO DPAPI PARA: {dialog.Username} ===");
-            AppLoggerService.Info($"Iniciando gravação de cofre seguro para {dialog.Username}", nameof(MainWindow));
+            AppendColoredLog(RichScriptsLogs, $"=== GERANDO COFRE SEGURO DPAPI ({dialog.SelectedVaultLabel}): {dialog.Username} ===");
+            AppLoggerService.Info($"Iniciando gravação de cofre seguro ({destPath}) para {dialog.Username}", nameof(MainWindow));
 
             var (success, msg) = CredentialService.SaveCredential(destPath, dialog.Username, dialog.Password);
             if (success)
@@ -1839,7 +1884,8 @@ public partial class MainWindow : FluentWindow
             AccelerateUiMenus = ChkOptUiSpeed.IsChecked == true,
             ConfigureWslLimit = ChkOptWslConfig.IsChecked == true,
             WslMemoryLimit = selectedWslMem,
-            CleanDockerBuilderCache = ChkOptDockerCache.IsChecked == true
+            CleanDockerBuilderCache = ChkOptDockerCache.IsChecked == true,
+            CleanAppDataCaches = ChkOptAppDataCaches.IsChecked == true
         };
 
         var confirm = System.Windows.MessageBox.Show(

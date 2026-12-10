@@ -221,6 +221,7 @@ AmbientesVirtuais/
 │   │   ├── RegistryTweakItem.cs              # Definição e status de tweaks do Registro
 │   │   ├── SoftwarePackageItem.cs            # Catálogo de provisionamento de softwares/USMT
 │   │   ├── SubnetNeighborsModels.cs          # Vizinhos de sub-rede (ARP, ICMP, DNS e Zabbix)
+│   │   ├── UsefulLinkItem.cs                 # Modelo de atalho da aba Links Úteis do SharePoint
 │   │   └── UsmtBackupModels.cs               # Opções e resultados de Backup/Restore USMT
 │   │
 │   ├── Services/                             # Camada de serviços autônomos em C#
@@ -241,6 +242,7 @@ AmbientesVirtuais/
 │   │   ├── DeviceAnalyzerService.cs          # Inventário completo de hardware e sistema
 │   │   ├── DeviceReportExportService.cs      # Exportação de relatórios de inventário (HTML/CSV)
 │   │   ├── DocumentationService.cs           # Descoberta segura, busca e leitura de guias Markdown
+│   │   ├── UsefulLinksService.cs             # Catálogo de Links Úteis do SharePoint e abertura no Firefox
 │   │   ├── EnvironmentLauncherService.cs     # Inicializador de modos de trabalho
 │   │   ├── FolderLauncherService.cs          # Disparador agrupado de diretórios do Windows
 │   │   ├── HardwareMappings.cs               # Dicionários de modelos, monitores, discos e JEDEC
@@ -269,6 +271,7 @@ AmbientesVirtuais/
 │   ├── Views/                                # Janelas de diálogo, painéis e módulos visuais
 │   │   ├── CredentialDialog.xaml             # Formulário Fluent para criação segura de credenciais
 │   │   ├── DocumentationView.xaml            # Central de Documentação Markdown e exportação HTML
+│   │   ├── UsefulLinksView.xaml              # Aba Links Úteis com cards Fluent e abertura em nova aba no Firefox
 │   │   ├── NetworkPathView.xaml              # Gestão de caminhos de rede e favoritos UNC
 │   │   ├── PrinterMigrationView.xaml         # Painel de migração de impressoras e Print Server
 │   │   ├── RdpServersView.xaml               # Catálogo de servidores RDP e conexões embutidas
@@ -338,6 +341,13 @@ dotnet run --project C:\AmbientesVirtuais\AmbientesHub\AmbientesHub.csproj
 #### Opção A: Executável Leve (Recomendado para máquinas com .NET 8 instalado)
 
 ```powershell
+dotnet publish C:\AmbientesVirtuais\AmbientesHub\AmbientesHub.csproj -c Release -r win-x64 --self-contained false -o C:\AmbientesVirtuais\AmbientesHub\bin\Publish
+```
+
+Se o `AmbientesHub` estiver aberto, encerre o processo antes de publicar para evitar bloqueio de arquivo:
+
+```powershell
+Stop-Process -Name AmbientesHub -Force -ErrorAction SilentlyContinue
 dotnet publish C:\AmbientesVirtuais\AmbientesHub\AmbientesHub.csproj -c Release -r win-x64 --self-contained false -o C:\AmbientesVirtuais\AmbientesHub\bin\Publish
 ```
 

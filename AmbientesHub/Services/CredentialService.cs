@@ -8,7 +8,9 @@ namespace AmbientesHub.Services;
 
 public static class CredentialService
 {
+    public const string DefaultCommonCredPath = @"C:\AmbientesVirtuais\Credenciais\cred_comum.xml";
     public const string DefaultAdminCredPath = @"C:\AmbientesVirtuais\Credenciais\cred_admin.xml";
+    public const string DefaultAdminAdCredPath = @"C:\AmbientesVirtuais\Credenciais\cred_admin_ad.xml";
     private static readonly XNamespace Ns = "http://schemas.microsoft.com/powershell/2004/04";
 
     public static (bool Success, string Message, string? Username, string? Password) ReadPlaintextCredential(string xmlPath = DefaultAdminCredPath)

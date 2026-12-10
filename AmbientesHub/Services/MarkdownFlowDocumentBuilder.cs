@@ -215,15 +215,28 @@ public static class MarkdownFlowDocumentBuilder
         string? currentDocFullPath,
         Action<string>? onLinkClicked)
     {
-        string ext = Path.GetExtension(block.AttachmentSource).ToLowerInvariant();
+        string cleanSource = block.AttachmentSource;
+        int hashIdx = cleanSource.IndexOf('#');
+        if (hashIdx >= 0) cleanSource = cleanSource[..hashIdx];
+        int queryIdx = cleanSource.IndexOf('?');
+        if (queryIdx >= 0) cleanSource = cleanSource[..queryIdx];
+        string ext = Path.GetExtension(Uri.UnescapeDataString(cleanSource)).ToLowerInvariant();
         bool isVideo = ext is ".mp4" or ".mkv" or ".webm" or ".mov" or ".avi";
+        bool isHttpUrl = InputValidator.IsSafeHttpUrl(block.AttachmentSource);
+        string? localPath = DocumentationService.TryResolveLocalAttachmentPath(
+            sourceRootPath,
+            currentDocFullPath,
+            block.AttachmentSource);
+        bool canPlayLocally = isVideo && (!isHttpUrl || !string.IsNullOrEmpty(localPath));
+
         var (emoji, badge, accentBg, accentFg, actionText) = ext switch
         {
-            ".mp4" or ".mkv" or ".webm" or ".mov" or ".avi" => ("🎬", $"VÍDEO {ext.TrimStart('.').ToUpperInvariant()}", "#1e3a8a", "#93c5fd", "🪟 Externo"),
-            ".pdf" => ("📄", "PDF", "#7f1d1d", "#fca5a5", "📖 Abrir PDF"),
-            ".docx" => ("📝", "WORD DOCX", "#1e3a8a", "#bfdbfe", "📝 Abrir Documento"),
-            ".xlsx" => ("📊", "EXCEL", "#064e3b", "#6ee7b7", "📊 Abrir Planilha"),
-            _ => ("📎", "ANEXO", "#1e293b", "#cbd5e1", "📂 Abrir Anexo")
+            ".mp4" or ".mkv" or ".webm" or ".mov" or ".avi" => ("🎬", $"VÍDEO {ext.TrimStart('.').ToUpperInvariant()}", "#1e3a8a", "#93c5fd", isHttpUrl ? "🌐 SharePoint" : "🪟 Externo"),
+            ".pdf" => ("📄", "PDF", "#7f1d1d", "#fca5a5", isHttpUrl ? "🌐 Abrir PDF" : "📖 Abrir PDF"),
+            ".docx" => ("📝", "WORD DOCX", "#1e3a8a", "#bfdbfe", isHttpUrl ? "🌐 Abrir Word" : "📝 Abrir Documento"),
+            ".xlsx" => ("📊", "EXCEL", "#064e3b", "#6ee7b7", isHttpUrl ? "🌐 Abrir Excel" : "📊 Abrir Planilha"),
+            ".pptx" => ("📽️", "SLIDES", "#7c2d12", "#fdba74", isHttpUrl ? "🌐 Abrir Slides" : "📽️ Abrir Slides"),
+            _ => ("📎", "ANEXO", "#1e293b", "#cbd5e1", isHttpUrl ? "🌐 Abrir no SharePoint" : "📂 Abrir Anexo")
         };
 
         var outerStack = new WControls.StackPanel();
@@ -260,9 +273,15 @@ public static class MarkdownFlowDocumentBuilder
         });
         infoStack.Children.Add(topRow);
 
+        string subtitle = isHttpUrl
+            ? (!string.IsNullOrEmpty(localPath)
+                ? "Disponível localmente (OneDrive sob demanda) e no SharePoint"
+                : "Disponível no SharePoint (abre no navegador)")
+            : $"{Uri.UnescapeDataString(block.AttachmentSource)}  •  Sob demanda (OneDrive só baixa ao reproduzir/abrir)";
+
         infoStack.Children.Add(new WControls.TextBlock
         {
-            Text = $"{block.AttachmentSource}  •  Sob demanda (OneDrive só baixa ao reproduzir/abrir)",
+            Text = subtitle,
             FontSize = 11,
             FontFamily = codeFont,
             Foreground = Brush("#94a3b8"),
@@ -281,7 +300,7 @@ public static class MarkdownFlowDocumentBuilder
         string targetSrc = block.AttachmentSource;
         WControls.StackPanel? playerContainer = null;
 
-        if (isVideo)
+        if (canPlayLocally)
         {
             var inlinePlayBtn = new Wpf.Ui.Controls.Button
             {
@@ -305,11 +324,13 @@ public static class MarkdownFlowDocumentBuilder
         var openBtn = new Wpf.Ui.Controls.Button
         {
             Content = actionText,
-            Appearance = isVideo ? ControlAppearance.Secondary : ControlAppearance.Primary,
+            Appearance = canPlayLocally ? ControlAppearance.Secondary : ControlAppearance.Primary,
             Padding = new Thickness(11, 6, 11, 6),
             FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = isVideo ? "Abrir no reprodutor padrão do Windows" : "Abrir arquivo sob demanda"
+            ToolTip = isHttpUrl
+                ? "Abrir diretamente no SharePoint pelo navegador"
+                : (isVideo ? "Abrir no reprodutor padrão do Windows" : "Abrir arquivo sob demanda")
         };
         openBtn.Click += (_, _) => onLinkClicked?.Invoke(targetSrc);
         buttonsPanel.Children.Add(openBtn);
@@ -564,8 +585,11 @@ public static class MarkdownFlowDocumentBuilder
             if (string.IsNullOrWhiteSpace(sourceRootPath) || string.IsNullOrWhiteSpace(currentDocFullPath))
                 return;
 
-            var res = DocumentationService.ResolveMarkdownLinkTarget(sourceRootPath, currentDocFullPath, targetSrc);
-            if (res.Kind != MarkdownLinkKind.LocalAttachment || !File.Exists(res.Target))
+            string? resolvedLocalVideo = DocumentationService.TryResolveLocalAttachmentPath(
+                sourceRootPath,
+                currentDocFullPath,
+                targetSrc);
+            if (string.IsNullOrEmpty(resolvedLocalVideo) || !File.Exists(resolvedLocalVideo))
             {
                 statusTxt.Visibility = Visibility.Visible;
                 statusTxt.Foreground = Brush("#fbbf24");
@@ -581,7 +605,7 @@ public static class MarkdownFlowDocumentBuilder
             triggerBtn.Content = "⏹ Ocultar Player";
             playPauseBtn.Content = "⏸ Pausar";
             isPlaying = true;
-            media.Source = new Uri(res.Target, UriKind.Absolute);
+            media.Source = new Uri(resolvedLocalVideo, UriKind.Absolute);
             media.Play();
         };
 

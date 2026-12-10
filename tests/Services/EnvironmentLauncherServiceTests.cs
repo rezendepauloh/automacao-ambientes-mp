@@ -12,12 +12,13 @@ namespace AmbientesHub.Tests.Services
         {
             var modes = EnvironmentLauncherService.CreateDefaultModes();
 
-            Assert.Equal(5, modes.Count);
+            Assert.Equal(6, modes.Count);
             Assert.Contains(modes, m => m.ModeKey == "Chamados");
             Assert.Contains(modes, m => m.ModeKey == "Contratos");
             Assert.Contains(modes, m => m.ModeKey == "Impressoras");
             Assert.Contains(modes, m => m.ModeKey == "PXE");
             Assert.Contains(modes, m => m.ModeKey == "Estudo");
+            Assert.Contains(modes, m => m.ModeKey == "SAJMP");
 
             foreach (var mode in modes)
             {

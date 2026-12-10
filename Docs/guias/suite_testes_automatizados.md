@@ -70,7 +70,8 @@ tests/
 └── Integration/                            # Testes de Integração, Segurança e Governança
     ├── DocsAsCodeTests.cs                  # Barreira Docs as Code (órfãos, links, H1, .env, doc-ref, CLI)
     ├── ProcessShieldTests.cs               # Validação do escudo de proteção (PID atual e títulos "🛠️ Modo")
-    └── SecurityAuditTests.cs               # Varredura SecOps de segredos/PII, .env.example e ACL 600
+    ├── SecurityAuditTests.cs               # Varredura SecOps de segredos/PII, .env.example e ACL 600
+    └── VersioningTests.cs                  # Validação do versionamento SemVer (VERSION vs csproj)
 ```
 
 ---

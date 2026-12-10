@@ -467,10 +467,112 @@ public class DocumentationServiceTests
             Assert.Null(DocumentationService.BuildSharePointWebUrl(spDoc, "../Vídeos FAQ/demo.mp4", "javascript:alert(1)"));
             Assert.Null(DocumentationService.BuildSharePointWebUrl(spDoc, "../../../Windows/win.ini", "https://empresa.sharepoint.com/docs"));
             Assert.Null(DocumentationService.BuildSharePointWebUrl(spDoc, "../Vídeos FAQ/evil.exe", "https://empresa.sharepoint.com/docs"));
+            Assert.Equal(
+                "https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/Tutoriais-FAQs/V%C3%ADdeos%20FAQ/demo.mp4",
+                DocumentationService.BuildSharePointWebUrl(
+                    spDoc,
+                    "https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/Tutoriais-FAQs/V%C3%ADdeos%20FAQ/demo.mp4"));
         }
         finally
         {
             Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ParseMarkdown_PromotesBulletedEmojiVideosAndDocsToAttachmentCards_AndExportsSharePointButtons()
+    {
+        string tempRoot = CreateTempDocsDir();
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(tempRoot, "Manuais Markdown", "formatacao"));
+            Directory.CreateDirectory(Path.Combine(tempRoot, "Vídeos FAQ", "Apagar HDs", "ShredOS"));
+            string videoPath = Path.Combine(tempRoot, "Vídeos FAQ", "Apagar HDs", "ShredOS", "01 - Preparando.mp4");
+            string mdPath = Path.Combine(tempRoot, "Manuais Markdown", "formatacao", "shredos.md");
+            File.WriteAllText(videoPath, "stub");
+
+            const string md = """
+                # 🧹 Zero Fill
+
+                - Item normal antes
+                - 🎬 [01 — Preparando](../../V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4)
+                - 🎬 [Vídeo SharePoint Direto](https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/Tutoriais-FAQs/V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4)
+                - 📝 [Guia com Query](https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/guia.docx?d=abc&web=1)
+                - Item normal depois
+
+                Consulte também o [vídeo inline](../../V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4) no parágrafo.
+                """;
+            File.WriteAllText(mdPath, md);
+
+            var blocks = DocumentationService.ParseMarkdown(md);
+            var cards = blocks.Where(b => b.Kind == MarkdownBlockKind.AttachmentCard).ToList();
+            Assert.Equal(3, cards.Count);
+            Assert.Equal("01 — Preparando", cards[0].AttachmentLabel);
+            Assert.Equal("Vídeo SharePoint Direto", cards[1].AttachmentLabel);
+            Assert.Equal("Guia com Query", cards[2].AttachmentLabel);
+            Assert.Equal(2, blocks.Count(b => b.Kind == MarkdownBlockKind.List));
+
+            var doc = new DocEntryItem
+            {
+                Title = "Zero Fill",
+                FileName = "shredos.md",
+                RelativePath = "formatacao/shredos.md",
+                FullPath = mdPath,
+                SourceRootPath = tempRoot,
+                SourceKind = DocSourceKind.SharePointFaqs
+            };
+
+            const string spBase = "https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/Tutoriais-FAQs";
+            string html = DocumentationService.ExportStandaloneHtml(doc, md, spBase);
+
+            Assert.DoesNotContain("class=\"local-ref\"", html);
+            Assert.Contains("attach-btn", html);
+            Assert.Contains("▶ Assistir no SharePoint ↗", html);
+            Assert.Contains("📝 Abrir Documento no SharePoint ↗", html);
+            Assert.Contains($"{spBase}/V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4", html);
+            Assert.Contains("https://empresa.sharepoint.com/sites/equipe/Shared%20Documents/guia.docx?d=abc&amp;web=1", html);
+
+            // TryResolveLocalAttachmentPath resolve tanto caminho relativo quanto URL direta do SharePoint
+            string? localFromRel = DocumentationService.TryResolveLocalAttachmentPath(
+                tempRoot, mdPath, "../../V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4", spBase);
+            Assert.Equal(Path.GetFullPath(videoPath), localFromRel);
+
+            string? localFromSpUrl = DocumentationService.TryResolveLocalAttachmentPath(
+                tempRoot, mdPath, $"{spBase}/V%C3%ADdeos%20FAQ/Apagar%20HDs/ShredOS/01%20-%20Preparando.mp4", spBase);
+            Assert.Equal(Path.GetFullPath(videoPath), localFromSpUrl);
+        }
+        finally
+        {
+            Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void DiscoverDocuments_MapsNewSharePointCategoryLabelsCorrectly()
+    {
+        string tempSpRoot = CreateTempDocsDir();
+        try
+        {
+            foreach (string cat in new[] { "acesso_remoto_e_vpn", "formatacao", "rede_e_firewall", "portal_de_servicos", "legado" })
+            {
+                string dir = Path.Combine(tempSpRoot, "Manuais Markdown", cat);
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "doc.md"), $"# Manual {cat}");
+            }
+
+            var svc = new DocumentationService();
+            var docs = svc.DiscoverDocuments(tempSpRoot, DocSourceKind.SharePointFaqs);
+
+            Assert.Contains(docs, d => d.CategoryKey == "acesso_remoto_e_vpn" && d.CategoryLabel == "Acesso Remoto & VPN");
+            Assert.Contains(docs, d => d.CategoryKey == "formatacao" && d.CategoryLabel == "Formatação");
+            Assert.Contains(docs, d => d.CategoryKey == "rede_e_firewall" && d.CategoryLabel == "Rede & Firewall");
+            Assert.Contains(docs, d => d.CategoryKey == "portal_de_servicos" && d.CategoryLabel == "Portal de Serviços");
+            Assert.Contains(docs, d => d.CategoryKey == "legado" && d.CategoryLabel == "Legado");
+            Assert.Equal("legado", docs[^1].CategoryKey);
+        }
+        finally
+        {
+            Directory.Delete(tempSpRoot, recursive: true);
         }
     }
 

@@ -45,7 +45,7 @@ public class DocumentationService
         RegexOptions.Compiled | RegexOptions.CultureInvariant, RxTimeout);
 
     private static readonly Regex StandaloneLinkRegex = new(
-        @"^\s*\[(?<label>[^\]\r\n]+)\]\((?<src><[^>\r\n]+>|(?:[^\)\r\n(]|\([^\)\r\n]*\))+)\)\s*$",
+        @"^\s*(?:[-*+]\s+)?(?:[^\p{L}\p{N}\[\]\(\)\r\n-]{1,8}\s+)?\[(?<label>[^\]\r\n]+)\]\((?<src><[^>\r\n]+>|(?:[^\)\r\n(]|\([^\)\r\n]*\))+)\)\s*$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, RxTimeout);
 
     private static readonly Regex AlertTagRegex = new(
@@ -538,11 +538,19 @@ public class DocumentationService
                 {
                     if (string.IsNullOrWhiteSpace(lines[i]))
                     {
-                        if (i + 1 < lines.Length && SafeMatch(ListItemRegex, lines[i + 1]).Success)
+                        if (i + 1 < lines.Length &&
+                            SafeMatch(ListItemRegex, lines[i + 1]).Success &&
+                            !(SafeMatch(StandaloneLinkRegex, lines[i + 1]) is { Success: true } nextAttach && IsAttachmentHref(nextAttach.Groups["src"].Value)))
                         {
                             i++;
                             continue;
                         }
+                        break;
+                    }
+
+                    if (SafeMatch(StandaloneLinkRegex, lines[i]) is { Success: true } listAttach &&
+                        IsAttachmentHref(listAttach.Groups["src"].Value))
+                    {
                         break;
                     }
 
@@ -681,14 +689,24 @@ public class DocumentationService
 
     /// <summary>
     /// Monta a URL direta no SharePoint para um vídeo ou anexo relativo dentro de SHAREPOINT_FAQS_DIR,
-    /// permitindo que técnicos em campo abram o vídeo diretamente no SharePoint a partir do HTML exportado.
+    /// ou preserva a URL HTTP/HTTPS segura caso o link já aponte diretamente para o SharePoint/Web.
     /// </summary>
     public static string? BuildSharePointWebUrl(
         DocEntryItem doc,
         string? attachmentSource,
         string? sharePointWebBaseUrl = null)
     {
-        if (doc.SourceKind != DocSourceKind.SharePointFaqs || string.IsNullOrWhiteSpace(attachmentSource))
+        if (string.IsNullOrWhiteSpace(attachmentSource))
+            return null;
+
+        string href = NormalizeMarkdownHref(attachmentSource);
+        if (href.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            href.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return InputValidator.IsSafeHttpUrl(href) ? href : null;
+        }
+
+        if (doc.SourceKind != DocSourceKind.SharePointFaqs)
             return null;
 
         string baseUrl = (sharePointWebBaseUrl ?? ConfigService.SharePointFaqsWebUrl).Trim();
@@ -704,9 +722,10 @@ public class DocumentationService
 
         try
         {
-            string href = NormalizeMarkdownHref(attachmentSource);
             int hashIdx = href.IndexOf('#');
             if (hashIdx >= 0) href = href[..hashIdx];
+            int queryIdx = href.IndexOf('?');
+            if (queryIdx >= 0) href = href[..queryIdx];
 
             string baseDir = Path.GetDirectoryName(Path.GetFullPath(doc.FullPath)) ?? sourceRoot;
             string normalizedRel = Uri.UnescapeDataString(href).Replace('/', Path.DirectorySeparatorChar);
@@ -725,6 +744,63 @@ public class DocumentationService
 
             string finalUrl = $"{baseUrl.TrimEnd('/')}/{encodedPath}";
             return InputValidator.IsSafeHttpUrl(finalUrl) ? finalUrl : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Resolve o caminho físico local de um vídeo/anexo (tanto para caminhos relativos locais quanto para
+    /// URLs diretas do SharePoint correspondentes à pasta sincronizada via OneDrive).
+    /// </summary>
+    public static string? TryResolveLocalAttachmentPath(
+        string? sourceRoot,
+        string? currentDocFullPath,
+        string? rawHref,
+        string? sharePointWebBaseUrl = null)
+    {
+        if (string.IsNullOrWhiteSpace(sourceRoot) || string.IsNullOrWhiteSpace(rawHref))
+            return null;
+
+        if (!string.IsNullOrWhiteSpace(currentDocFullPath))
+        {
+            var direct = ResolveMarkdownLinkTarget(sourceRoot, currentDocFullPath, rawHref);
+            if (direct.Kind == MarkdownLinkKind.LocalAttachment && File.Exists(direct.Target))
+                return direct.Target;
+        }
+
+        string href = NormalizeMarkdownHref(rawHref);
+        if (!InputValidator.IsSafeHttpUrl(href))
+            return null;
+
+        string baseUrl = (sharePointWebBaseUrl ?? ConfigService.SharePointFaqsWebUrl).Trim();
+        if (!InputValidator.IsSafeHttpUrl(baseUrl))
+            return null;
+
+        try
+        {
+            if (!Uri.TryCreate(href, UriKind.Absolute, out var targetUri) ||
+                !Uri.TryCreate(baseUrl.TrimEnd('/') + "/", UriKind.Absolute, out var baseUri))
+                return null;
+
+            if (!targetUri.Host.Equals(baseUri.Host, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            string targetPath = Uri.UnescapeDataString(targetUri.AbsolutePath);
+            string basePath = Uri.UnescapeDataString(baseUri.AbsolutePath);
+            if (!targetPath.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            string relPath = targetPath[basePath.Length..].TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            if (string.IsNullOrWhiteSpace(relPath))
+                return null;
+
+            string candidateFull = Path.GetFullPath(Path.Combine(Path.GetFullPath(sourceRoot), relPath));
+            return IsSafeAttachmentPath(sourceRoot, candidateFull) && File.Exists(candidateFull)
+                ? candidateFull
+                : null;
         }
         catch
         {
@@ -767,11 +843,11 @@ public class DocumentationService
             {
                 case MarkdownBlockKind.Heading:
                     int lvl = Math.Clamp(block.HeadingLevel, 2, 4);
-                    sb.AppendLine($"<h{lvl}>{RenderHtmlInlines(block.Inlines)}</h{lvl}>");
+                    sb.AppendLine($"<h{lvl}>{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</h{lvl}>");
                     break;
 
                 case MarkdownBlockKind.Paragraph:
-                    sb.AppendLine($"<p>{RenderHtmlInlines(block.Inlines)}</p>");
+                    sb.AppendLine($"<p>{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</p>");
                     break;
 
                 case MarkdownBlockKind.HorizontalRule:
@@ -791,7 +867,7 @@ public class DocumentationService
                     string prefix = string.IsNullOrEmpty(alertLabel)
                         ? string.Empty
                         : $"<strong>{WebUtility.HtmlEncode(alertLabel)}:</strong> ";
-                    sb.AppendLine($"<blockquote><p>{prefix}{RenderHtmlInlines(block.Inlines)}</p></blockquote>");
+                    sb.AppendLine($"<blockquote><p>{prefix}{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</p></blockquote>");
                     break;
 
                 case MarkdownBlockKind.CodeBlock:
@@ -799,19 +875,19 @@ public class DocumentationService
                     break;
 
                 case MarkdownBlockKind.List:
-                    RenderSharePointList(sb, block.ListItems);
+                    RenderSharePointList(sb, block.ListItems, doc, sharePointWebBaseUrl);
                     break;
 
                 case MarkdownBlockKind.Table:
                     sb.AppendLine("<table><thead><tr>");
                     foreach (var h in block.TableHeaders)
-                        sb.Append($"<th>{RenderHtmlInlines(h)}</th>");
+                        sb.Append($"<th>{RenderHtmlInlines(h, doc, sharePointWebBaseUrl)}</th>");
                     sb.AppendLine("</tr></thead><tbody>");
                     foreach (var row in block.TableRows)
                     {
                         sb.Append("<tr>");
                         foreach (var cell in row)
-                            sb.Append($"<td>{RenderHtmlInlines(cell)}</td>");
+                            sb.Append($"<td>{RenderHtmlInlines(cell, doc, sharePointWebBaseUrl)}</td>");
                         sb.AppendLine("</tr>");
                     }
                     sb.AppendLine("</tbody></table>");
@@ -840,7 +916,11 @@ public class DocumentationService
         return sb.ToString().Trim();
     }
 
-    private static void RenderSharePointList(StringBuilder sb, IReadOnlyList<MarkdownListItem> items)
+    private static void RenderSharePointList(
+        StringBuilder sb,
+        IReadOnlyList<MarkdownListItem> items,
+        DocEntryItem? doc = null,
+        string? sharePointWebBaseUrl = null)
     {
         if (items.Count == 0) return;
 
@@ -866,7 +946,7 @@ public class DocumentationService
                 currentLevel--;
             }
 
-            sb.AppendLine($"<li>{RenderHtmlInlines(item.Inlines)}</li>");
+            sb.AppendLine($"<li>{RenderHtmlInlines(item.Inlines, doc, sharePointWebBaseUrl)}</li>");
         }
 
         while (openTags.Count > 0)
@@ -968,7 +1048,7 @@ public class DocumentationService
                     int lvl = Math.Clamp(block.HeadingLevel, 1, 6);
                     headingIndex++;
                     string hid = $"sec-{headingIndex}";
-                    body.AppendLine($"<h{lvl} id=\"{hid}\">{RenderHtmlInlines(block.Inlines)}</h{lvl}>");
+                    body.AppendLine($"<h{lvl} id=\"{hid}\">{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</h{lvl}>");
                     if (lvl <= 3)
                     {
                         string tocText = WebUtility.HtmlEncode(block.Text);
@@ -977,7 +1057,7 @@ public class DocumentationService
                     break;
 
                 case MarkdownBlockKind.Paragraph:
-                    body.AppendLine($"<p>{RenderHtmlInlines(block.Inlines)}</p>");
+                    body.AppendLine($"<p>{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</p>");
                     break;
 
                 case MarkdownBlockKind.HorizontalRule:
@@ -998,7 +1078,7 @@ public class DocumentationService
                     string alertHeader = string.IsNullOrEmpty(alertLabel)
                         ? string.Empty
                         : $"<div class=\"quote-badge\">{WebUtility.HtmlEncode(alertLabel)}</div>";
-                    body.AppendLine($"<blockquote class=\"{alertCls}\">{alertHeader}{RenderHtmlInlines(block.Inlines)}</blockquote>");
+                    body.AppendLine($"<blockquote class=\"{alertCls}\">{alertHeader}{RenderHtmlInlines(block.Inlines, doc, sharePointWebBaseUrl)}</blockquote>");
                     break;
 
                 case MarkdownBlockKind.CodeBlock:
@@ -1011,7 +1091,7 @@ public class DocumentationService
                     foreach (var item in block.ListItems)
                     {
                         int pad = item.IndentLevel * 14;
-                        body.AppendLine($"<li style=\"margin-left:{pad}px\"><span class=\"marker\">{WebUtility.HtmlEncode(item.Marker)}</span><span>{RenderHtmlInlines(item.Inlines)}</span></li>");
+                        body.AppendLine($"<li style=\"margin-left:{pad}px\"><span class=\"marker\">{WebUtility.HtmlEncode(item.Marker)}</span><span>{RenderHtmlInlines(item.Inlines, doc, sharePointWebBaseUrl)}</span></li>");
                     }
                     body.AppendLine("</ul>");
                     break;
@@ -1019,13 +1099,13 @@ public class DocumentationService
                 case MarkdownBlockKind.Table:
                     body.AppendLine("<div class=\"table-wrap\"><table><thead><tr>");
                     foreach (var h in block.TableHeaders)
-                        body.Append($"<th>{RenderHtmlInlines(h)}</th>");
+                        body.Append($"<th>{RenderHtmlInlines(h, doc, sharePointWebBaseUrl)}</th>");
                     body.AppendLine("</tr></thead><tbody>");
                     foreach (var row in block.TableRows)
                     {
                         body.Append("<tr>");
                         foreach (var cell in row)
-                            body.Append($"<td>{RenderHtmlInlines(cell)}</td>");
+                            body.Append($"<td>{RenderHtmlInlines(cell, doc, sharePointWebBaseUrl)}</td>");
                         body.AppendLine("</tr>");
                     }
                     body.AppendLine("</tbody></table></div>");
@@ -1306,11 +1386,17 @@ public class DocumentationService
         string href = NormalizeMarkdownHref(rawHref);
         int hashIdx = href.IndexOf('#');
         if (hashIdx >= 0) href = href[..hashIdx];
-        string ext = Path.GetExtension(href);
+        int queryIdx = href.IndexOf('?');
+        if (queryIdx >= 0) href = href[..queryIdx];
+        string unescaped = Uri.UnescapeDataString(href);
+        string ext = Path.GetExtension(unescaped);
         return !string.IsNullOrEmpty(ext) && AllowedAttachmentExtensions.Contains(ext);
     }
 
-    private static string RenderHtmlInlines(IReadOnlyList<MarkdownInlineSpan> spans)
+    private static string RenderHtmlInlines(
+        IReadOnlyList<MarkdownInlineSpan> spans,
+        DocEntryItem? doc = null,
+        string? sharePointWebBaseUrl = null)
     {
         var sb = new StringBuilder();
         foreach (var s in spans)
@@ -1335,9 +1421,17 @@ public class DocumentationService
                     break;
                 case MarkdownInlineKind.Link:
                     if (InputValidator.IsSafeHttpUrl(s.TargetUrl))
+                    {
                         sb.Append($"<a href=\"{WebUtility.HtmlEncode(s.TargetUrl)}\" target=\"_blank\" rel=\"noopener\">{enc}</a>");
+                    }
+                    else if (doc != null && BuildSharePointWebUrl(doc, s.TargetUrl, sharePointWebBaseUrl) is { } resolvedSpUrl)
+                    {
+                        sb.Append($"<a href=\"{WebUtility.HtmlEncode(resolvedSpUrl)}\" target=\"_blank\" rel=\"noopener\">{enc}</a>");
+                    }
                     else
+                    {
                         sb.Append($"<span class=\"local-ref\">{enc}</span>");
+                    }
                     break;
                 case MarkdownInlineKind.Image:
                     sb.Append($"<span>🖼️ {enc}</span>");
@@ -1353,13 +1447,20 @@ public class DocumentationService
         string source,
         string? sharePointWebBaseUrl)
     {
-        string ext = Path.GetExtension(source).ToLowerInvariant();
+        string cleanSource = source;
+        int hashIdx = cleanSource.IndexOf('#');
+        if (hashIdx >= 0) cleanSource = cleanSource[..hashIdx];
+        int queryIdx = cleanSource.IndexOf('?');
+        if (queryIdx >= 0) cleanSource = cleanSource[..queryIdx];
+        string ext = Path.GetExtension(Uri.UnescapeDataString(cleanSource)).ToLowerInvariant();
+
         var (emoji, badge, btnText) = ext switch
         {
             ".mp4" or ".mkv" or ".webm" or ".mov" or ".avi" => ("🎬", $"VÍDEO {ext.TrimStart('.').ToUpperInvariant()}", "▶ Assistir no SharePoint ↗"),
             ".pdf" => ("📄", "PDF", "📖 Abrir PDF no SharePoint ↗"),
             ".docx" => ("📝", "WORD", "📝 Abrir Documento no SharePoint ↗"),
             ".xlsx" => ("📊", "EXCEL", "📊 Abrir Planilha no SharePoint ↗"),
+            ".pptx" => ("📽️", "SLIDES", "📽️ Abrir Apresentação no SharePoint ↗"),
             _ => ("📎", "ANEXO", "📂 Abrir no SharePoint ↗")
         };
 
@@ -1501,7 +1602,25 @@ public class DocumentationService
             if (isRootIndex || folderKey == "indice")
                 return ("Índice FAQs (SharePoint)", "FAQ ÍNDICE", "#0c4a6e", "#7dd3fc", 10);
 
-            return (HumanizeIdentifier(folderKey), folderKey.ToUpperInvariant(), "#065f46", "#6ee7b7", 11);
+            return folderKey switch
+            {
+                "acesso_remoto_e_vpn" => ("Acesso Remoto & VPN", "ACESSO REMOTO", "#065f46", "#6ee7b7", 11),
+                "administrativo" => ("Administrativo", "ADMINISTRATIVO", "#065f46", "#6ee7b7", 12),
+                "cerimonial" => ("Cerimonial", "CERIMONIAL", "#065f46", "#6ee7b7", 13),
+                "ci" => ("CI (Inteligência)", "CI", "#065f46", "#6ee7b7", 14),
+                "formatacao" => ("Formatação", "FORMATAÇÃO", "#065f46", "#6ee7b7", 15),
+                "garantia" => ("Garantia", "GARANTIA", "#065f46", "#6ee7b7", 16),
+                "impressoras" => ("Impressoras", "IMPRESSORAS", "#065f46", "#6ee7b7", 17),
+                "instalacao" => ("Instalação", "INSTALAÇÃO", "#065f46", "#6ee7b7", 18),
+                "manuais" => ("Manuais", "MANUAIS", "#065f46", "#6ee7b7", 19),
+                "microsoft_365" => ("Microsoft 365", "M365", "#065f46", "#6ee7b7", 20),
+                "notebooks" => ("Notebooks", "NOTEBOOKS", "#065f46", "#6ee7b7", 21),
+                "portal_de_servicos" => ("Portal de Serviços", "PORTAL SERVIÇOS", "#065f46", "#6ee7b7", 22),
+                "rede_e_firewall" => ("Rede & Firewall", "REDE & FIREWALL", "#065f46", "#6ee7b7", 23),
+                "telefonia" => ("Telefonia", "TELEFONIA", "#065f46", "#6ee7b7", 24),
+                "legado" => ("Legado", "LEGADO", "#451a03", "#fcd34d", 29),
+                _ => (HumanizeIdentifier(folderKey), folderKey.ToUpperInvariant(), "#065f46", "#6ee7b7", 25)
+            };
         }
 
         if (isRootIndex || folderKey == "indice")

@@ -12,7 +12,8 @@ public class UsefulLinksServiceTests
         var service = new UsefulLinksService();
         var links = service.GetLinks();
 
-        Assert.Equal(26, links.Count);
+        Assert.Equal(27, links.Count);
+        Assert.Contains(links, l => l.Title == "Sistema Bancada");
         Assert.Equal(4, UsefulLinksService.FilterLinks(links, null, "Microsoft 365").Count);
         Assert.Equal(3, UsefulLinksService.FilterLinks(links, null, "SIMP").Count);
         Assert.Equal(6, UsefulLinksService.FilterLinks(links, null, "Planilhas").Count);

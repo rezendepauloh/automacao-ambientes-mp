@@ -200,10 +200,30 @@ public class UsefulLinksService
             AccentColor: "#22c55e")
     ];
 
-    public IReadOnlyList<UsefulLinkItem> GetLinks() => DefaultLinks;
+    public IReadOnlyList<UsefulLinkItem> GetLinks()
+    {
+        string bancadaUrl = ConfigService.UrlBancadaLocal;
+        if (!InputValidator.IsSafeHttpUrl(bancadaUrl))
+        {
+            bancadaUrl = ConfigService.GetRecommendedDefault("URL_BANCADA_LOCAL");
+        }
+
+        var list = new List<UsefulLinkItem>(DefaultLinks.Count + 1)
+        {
+            new(
+                Title: "Sistema Bancada",
+                Url: bancadaUrl,
+                Category: "Plantão & Operação",
+                Description: "Painel web da Bancada (configurado via URL_BANCADA_LOCAL no .env).",
+                Icon: "🐳",
+                AccentColor: "#f59e0b")
+        };
+        list.AddRange(DefaultLinks);
+        return list;
+    }
 
     public IReadOnlyList<string> GetCategories() =>
-        DefaultLinks
+        GetLinks()
             .Select(l => l.Category)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
